@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detectius de salut – Desmuntem mites sobre les ITS</title>
+<style>
+:root{--ink:#203040;--blue:#245b78;--pale:#eef5f8;--green:#24744d;--red:#a63d3d;--gold:#a66b12}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:28px auto;padding:0 16px}.hero{background:linear-gradient(130deg,#174b68,#397f8d);color:white;padding:28px;border-radius:18px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 8px}.tag{opacity:.9;font-size:.95rem}
+.panel{background:white;border:1px solid #dce4e8;border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 5px 18px #2030400b}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button,.action{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+.tabs button[aria-selected=true]{background:#153e56}.secondary{background:#e8eef1!important;color:#203040!important}
+small,.muted{color:#5d6b73}.question{padding:14px 0;border-bottom:1px solid #e8edef}.question:last-child{border:0}
+select{display:block;width:100%;margin-top:8px;padding:11px;border:1px solid #bdcbd2;border-radius:9px;background:white;font:inherit}
+.option{display:block;margin:9px 0;padding:12px;border:1px solid #dce4e8;border-radius:10px;cursor:pointer}.option input{margin-right:9px}
+.feedback{margin-top:14px;padding:13px;border-radius:10px;background:var(--pale);display:none}.good{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.pill{display:inline-block;background:#e6f0f3;color:#245b78;border-radius:30px;padding:4px 10px;font-size:.85rem;font-weight:700}
+footer{font-size:.9rem;color:#64727a;margin:22px 4px}button:focus,select:focus,input:focus{outline:3px solid #9dc9dc;outline-offset:2px}
+@media(max-width:600px){.hero,.panel{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="tag">BIOLOGIA I GEOLOGIA · 3r ESO · SdA 5</div>
+<h1>Detectius de salut</h1>
+<p>Desmuntem mites sobre les infeccions de transmissió sexual (ITS)</p>
+<span class="pill">Objectiu OB8 · Transmissió, prevenció i consulta professional</span>
+</header>
+
+<nav class="tabs" aria-label="Activitats">
+<button id="tab1" aria-selected="true" onclick="show(1)">Repte 1 · Relaciona</button>
+<button id="tab2" aria-selected="false" onclick="show(2)">Repte 2 · Detecta el mite</button>
+</nav>
+
+<section id="activity1" class="panel">
+<h2>Repte 1. Relaciona cada situació amb la informació correcta</h2>
+<p class="muted">Llegeix cada situació i selecciona la resposta que hi correspon. Quan hagis acabat, comprova les respostes.</p>
+<div id="matching"></div>
+<button class="action" onclick="checkMatch()">Comprova les respostes</button>
+<button class="action secondary" onclick="resetMatch()">Torna-ho a provar</button>
+<div id="matchFeedback" class="feedback" aria-live="polite"></div>
+</section>
+
+<section id="activity2" class="panel" hidden>
+<h2>Repte 2. Detecta el mite</h2>
+<p class="muted">La Lluna ha rebut missatges ficticis a les xarxes. Tria l'opció més rigorosa i respectuosa.</p>
+<div id="quiz"></div>
+<button class="action" onclick="checkQuiz()">Corregeix el repte</button>
+<button class="action secondary" onclick="resetQuiz()">Repeteix</button>
+<div id="quizFeedback" class="feedback" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+<h3>Recorda</h3>
+<p>Les ITS poden no presentar símptomes. Davant d'un dubte, cal consultar un servei o professional sanitari i contrastar la informació amb fonts fiables, com Canal Salut o l'Organització Mundial de la Salut. Evitem culpabilitzar o estigmatitzar les persones.</p>
+</section>
+<footer>Material didàctic de mostra. Les situacions són fictícies i no substitueixen l'assessorament sanitari. Autoria: María Dolores Martín Naranjo · Llicència proposada: CC BY-NC-SA 4.0.</footer>
+</main>
+<script>
+const matches=[
+["Una persona té relacions sexuals amb penetració sense preservatiu.","Hi pot haver risc de transmissió d'algunes ITS."],
+["Una persona no té cap símptoma.","Tot i així, podria tenir una ITS."],
+["Dues persones comparteixen material d'injecció.","Pot existir transmissió d'algunes infeccions."],
+["Una parella utilitza preservatiu correctament durant la relació.","Redueix el risc de moltes ITS, però no l'elimina del tot."],
+["Una persona vol saber si té una ITS.","Pot consultar un professional sanitari i valorar fer-se proves."],
+["Una persona pren anticonceptius hormonals.","Eviten l'embaràs, però no protegeixen de les ITS."]
+];
+const matchChoices=[...matches.map(x=>x[1])].sort(()=>Math.random()-.5);
+document.getElementById('matching').innerHTML=matches.map((m,i)=>`<div class="question"><strong>${i+1}. ${m[0]}</strong><select id="m${i}"><option value="">-- Tria la informació correcta --</option>${matchChoices.map(c=>`<option>${c}</option>`).join('')}</select></div>`).join('');
+function checkMatch(){let score=0;matches.forEach((m,i)=>{if(document.getElementById('m'+i).value===m[1])score++});let f=document.getElementById('matchFeedback');f.style.display='block';f.innerHTML=`<strong>Resultat: ${score} de ${matches.length} encerts.</strong><p>${score===matches.length?'Molt bé! Has relacionat correctament totes les situacions.':'Revisa les respostes i torna-ho a provar. Recorda que cal evitar generalitzacions: el risc depèn de la infecció i de la situació.'}</p>`}
+function resetMatch(){document.querySelectorAll('#matching select').forEach(x=>x.value='');document.getElementById('matchFeedback').style.display='none'}
+const qs=[
+{q:"«Si no tinc símptomes, segur que no tinc cap ITS.»",a:["És cert: les ITS sempre presenten símptomes visibles.","És un mite: algunes ITS poden ser asimptomàtiques.","És cert només en persones joves."],c:1,e:"Algunes ITS poden no causar símptomes. Les proves i l'assessorament sanitari ajuden a resoldre dubtes."},
+{q:"«La píndola anticonceptiva protegeix de les ITS.»",a:["Sí, perquè evita qualsevol infecció.","No: ajuda a prevenir l'embaràs, però no protegeix de les ITS.","Només protegeix si es pren cada dia."],c:1,e:"Els anticonceptius hormonals no protegeixen de les ITS. El preservatiu redueix el risc de moltes ITS."},
+{q:"«Si tinc dubtes sobre una possible ITS, què és millor fer?»",a:["Buscar una resposta en qualsevol perfil de xarxes.","No dir-ho a ningú i esperar sempre que desaparegui.","Consultar un professional sanitari i informar-me en fonts fiables."],c:2,e:"La consulta professional permet valorar la situació, les proves i, si cal, el tractament."},
+{q:"«Parlar d'ITS és una manera de jutjar les persones.»",a:["Sí, perquè tenir una ITS defineix una persona.","No: cal parlar-ne amb respecte, sense culpabilitzar ni estigmatitzar.","Només se'n pot parlar en privat."],c:1,e:"La informació sobre salut sexual s'ha de comunicar amb llenguatge respectuós i no estigmatitzant."},
+{q:"Quina és una font adequada per contrastar informació sobre ITS?",a:["Un missatge anònim sense referències.","Canal Salut o l'Organització Mundial de la Salut.","Una publicació viral sense autoria."],c:1,e:"Cal prioritzar fonts sanitàries i organismes públics, i comprovar qui publica la informació."}
+];
+document.getElementById('quiz').innerHTML=qs.map((q,i)=>`<div class="question"><strong>${i+1}. ${q.q}</strong>${q.a.map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}">${a}</label>`).join('')}</div>`).join('');
+function checkQuiz(){let score=0,answered=0;let details=qs.map((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`);if(v){answered++;if(+v.value===q.c)score++}return `<p><strong>${i+1}. ${v&&+v.value===q.c?'<span class="good">Correcte.</span>':'<span class="bad">Revisa-ho.</span>'}</strong> ${q.e}</p>`}).join('');let f=document.getElementById('quizFeedback');f.style.display='block';f.innerHTML=`<strong>Resultat: ${score} de ${qs.length} encerts (${answered} respostes contestades).</strong>${details}`}
+function resetQuiz(){document.querySelectorAll('#quiz input').forEach(x=>x.checked=false);document.getElementById('quizFeedback').style.display='none'}
+function show(n){document.getElementById('activity1').hidden=n!==1;document.getElementById('activity2').hidden=n!==2;document.getElementById('tab1').setAttribute('aria-selected',n===1);document.getElementById('tab2').setAttribute('aria-selected',n===2)}
+</script>
+</body></html>
